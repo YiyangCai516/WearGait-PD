@@ -1,0 +1,19 @@
+# Local-only data, caches, predictions, plots and environment
+/data/
+/full/
+/xiphoid/
+/analysis/
+/work_temp/
+*.npz
+*.npy
+*.pkl
+*.log
+*.csv
+!results/matched.csv
+!results/regular.csv
+!results/strata.csv
+__pycache__/
+*.pyc
+.env*
+.venv/
+.synapseConfig
