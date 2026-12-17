@@ -1,0 +1,9 @@
+source,target,features,gap_ms,coverage,group,value,fp_min
+lb,stagger,sg,50,all,task,balance,0.7001375005
+lb,stagger,sg,50,all,task,hurriedpace,0.1470813544
+lb,stagger,sg,50,all,task,hurriedpace_mat,0.3999583377
+lb,stagger,sg,50,all,task,selfpace,0.4462003254
+lb,stagger,sg,50,all,task,selfpace_mat,0.3676148796
+lb,stagger,sg,50,all,task,selfpace_matturn,0.3055084092
+lb,stagger,sg,50,all,task,tandemgait,4.057532173
+lb,stagger,sg,50,all,task,tug,0.2260869565
