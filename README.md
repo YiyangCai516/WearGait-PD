@@ -1,12 +1,14 @@
-# WearGait-PD | Temporal leakage and wearable jerk prediction
+# Temporal leakage in wearable jerk prediction
 
-**Code maintainer**  [Yiyang](https://github.com/YiyangCai516)
+Maintained by [Yiyang](https://github.com/YiyangCai516).
 
-This analysis asks how much of a classifier’s apparent performance survives when each decision can use only past acceleration. It compares matched windows with regular forecasts of jerk marks and video-annotated stagger onsets. The two tasks use different sampling schemes, models and metrics.
+How early can a wearable detect a change in gait? In WearGait-PD, a centred filter used acceleration recorded up to 10 ms after the jerk mark when classifying the window immediately before it. We compared filters on the same windows, then tested how often a model using only past measurements could anticipate a jerk mark or a video-annotated stagger onset.
+
+The second test makes a decision every half second. The two analyses use different sampling schemes, models and metrics, so a classification score on selected windows tells us little about how many events the device would catch in regular use.
 
 ## Recreate the two figures and tables
 
-Run these commands in this folder in a fresh Python 3.13 environment. The plotting step reads only the three aggregate CSVs in [results](results). It needs no Synapse account or participant files.
+To reproduce Figures 1 and 2 and both tables, run the commands below from this directory in a fresh Python 3.13 environment. The three CSVs in [results](results) contain all the aggregate values you need. You can skip the Synapse download for this step.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -14,7 +16,7 @@ python -B smoke.py
 python -B causal_figures.py
 ```
 
-Outputs in `analysis/` include vector PDFs, 600 dpi PNGs and two editable CSV tables. The synthetic smoke test checks whether changing future observations affects causal features, verifies target bin boundaries and checks threshold selection under tied scores.
+The smoke test uses synthetic signals to check whether future samples affect earlier features, which events fall inside a target bin and how the threshold handles tied scores. The plotting script writes vector PDFs, 600 dpi PNGs and two editable CSV tables to `analysis/`.
 
 | Input | Contents | Output |
 |---|---|---|
@@ -22,13 +24,24 @@ Outputs in `analysis/` include vector PDFs, 600 dpi PNGs and two editable CSV ta
 | regular.csv | Lower-back forecasts, geographic transfer and aligned sensor comparisons | Figure 2 and Tables 1–2 |
 | strata.csv | Eight task-specific false-positive rates for stagger onset | Figure 2E |
 
-In Figure 1, the mean and SD refer to five participant folds. The loss is the pooled macro F1 of the centred zero-gap classifier minus that of each comparator. The two summaries need not be identical after subtraction. In Figure 2, the gap is measured from the exclusive end of a one-second input to the start of a 0.5-second outcome bin. A nominal 50 ms gap is not a clinical warning time. False positives count individual decisions per evaluated minute. AP denotes average precision. The plots use percentages, while the AP columns in the tables use proportions.
+### Reading the figures
+
+Figure 1B shows the mean and standard deviation of macro F1 across five participant folds. For Figure 1C, we pooled the predictions across folds before calculating each score. We then subtracted each model's score from the centred model's score at zero gap. Subtracting the fold means in panel B can give a slightly different result.
+
+In Figure 2, the gap runs from the exclusive end of the one-second input window to the start of a half-second target bin. An event can occur anywhere in that bin, so a 50 ms gap alone cannot establish how much warning a person would receive. Each false alarm counts as one decision, and we report the rate per minute of observation. Average precision (AP) appears as a percentage in the figure and a proportion in the tables.
 
 ## Full analysis with authorised access
 
-Obtain [WearGait-PD V1](https://www.synapse.org/Synapse:syn55052683) under its own access conditions. See the [dataset DOI](https://doi.org/10.7303/syn52540892) and the [data descriptor](https://doi.org/10.1038/s41597-026-06806-2). Use standard task CSVs with their original filenames. Place 793 files from syn61370558 in `data/PD/` and 680 from syn61370552 in `data/Control/`. No raw data, individual predictions or participant manifest is distributed here. The script assigns local record keys from sorted filenames. Check the dataset release independently. Counts alone do not establish that the files are identical.
+Request [WearGait-PD V1](https://www.synapse.org/Synapse:syn55052683) through Synapse and follow its access conditions. Check the release against the [dataset DOI](https://doi.org/10.7303/syn52540892) and [study description](https://doi.org/10.1038/s41597-026-06806-2). Matching file counts alone cannot verify the release.
 
-Use a fresh working copy and a single process at a time. The following optional steps read tens of gigabytes and create local caches. Keep assertions enabled and keep data, intermediates and participant-level outputs private. Run in the order shown.
+Keep the original filenames. The preparation script sorts them to assign local record keys.
+
+| Synapse folder | Standard task CSVs | Local directory |
+|---|---:|---|
+| syn61370558 | 793 | `data/PD/` |
+| syn61370552 | 680 | `data/Control/` |
+
+Start with a fresh working copy. These scripts read tens of gigabytes and cache intermediate results. Run one command at a time in the order below, with Python assertions enabled. Keep raw records, intermediate files and individual predictions private. This repository excludes those files and the participant manifest.
 
 ```sh
 python -B prepare.py
@@ -42,12 +55,16 @@ python -B causal_ap.py
 python -B causal_figures.py --recomputed
 ```
 
-The first two scripts prepare sensor caches and reference predictions. The next two build trailing features and regular decision bins. The prediction scripts fit the models, calibrate on separate participants and evaluate on held-out participants. The final checks test alignment and transfer and estimate paired AP differences. The flag `--recomputed` switches the figure inputs to `analysis/tables/`. Compare the re-created tables with the corresponding rows in `results/`. The aggregate files cover only the reported figures and tables.
+The first two scripts cache the signals and compute reference predictions. The next two calculate features from trailing windows and construct the regular decision bins. We fit the models, select thresholds and test performance on separate groups of participants. The final checks cover window alignment, transfer between regions and paired AP differences.
 
-Expected counts include 184 participants with usable lower-back signals, 185 with chest signals, 19,450 matched windows and 154,624 lower-back decisions at 50 ms. At that gap, the grouped lower-back models detected 520 of 6,909 jerk-positive bins and 17 of 446 stagger-positive bins.
+With `--recomputed`, the plotting script reads your tables from `analysis/tables/`. Compare them with the corresponding rows in `results/`, which covers only the figures and tables in the manuscript.
+
+### Checks against the study results
+
+We had usable lower-back signals for 184 participants and chest signals for all 185. The matched analysis included 19,450 windows. At a 50 ms gap, the lower-back models made 154,624 regular decisions per outcome. Across the held-out folds, they detected 520 of 6,909 jerk-positive intervals and 17 of 446 intervals containing a stagger onset.
 
 ## Reproducibility and disclosure
 
-The results come from the study analysis. The packaged scripts were checked with synthetic inputs and by regenerating the displays from aggregate results. This release has not undergone an independent full-cohort replication. OpenAI Codex assisted with analysis code, checks, numerical verification and plotting. Figures are generated from the stated timing rules and numerical summaries.
+We tested the packaged code with synthetic signals and regenerated both figures and tables from the study's aggregate results. An independent rerun of the full cohort remains outstanding. OpenAI Codex assisted with writing and checking the analysis code, verifying numerical results and plotting the data. The plotting script draws the timing diagram from the filter definitions.
 
-This repository does not redistribute or license the source dataset. Please cite the original WearGait-PD dataset and use the specific Git commit when referring to these scripts.
+Please cite WearGait-PD and identify the Git commit you used. The original dataset remains subject to its own terms. This repository grants no rights to redistribute it.

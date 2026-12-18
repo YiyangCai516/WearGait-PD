@@ -1,4 +1,4 @@
-"""Independent count checks and post hoc calibration-split sensitivity."""
+"""Check event counts and repeat the transfer analysis with different calibration groups."""
 import limits
 if __name__=='__main__':_guard=limits.claim()
 from causal_predict import *
@@ -32,7 +32,7 @@ def run_checks():
  for x in ma.itertuples():
   assert np.isclose(f1_score(mo.y,mo[x.model]>.5,average='macro'),x.pooled)
  assert len(mo)==19450 and mo.groupby('pid').fold.nunique().max()==1
- # Geographic sensitivity, only change selection of the calibration subset in the source.
+ # Vary the calibration group in the training region and keep the test region fixed.
  y=(z['stagger'][:,0]>0).astype(int);X=z['sg'];rot=[]
  for src in ['Seattle','Hopkins']:
   source=a.region.to_numpy()==src;te=~source

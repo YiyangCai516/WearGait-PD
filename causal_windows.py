@@ -1,4 +1,4 @@
-"""Secondary matched comparison plus new regular-interval forecast features."""
+"""Compare filters on matched windows and build features for regular forecasts."""
 import limits
 if __name__=='__main__': _guard=limits.claim()
 from causal_signals import *

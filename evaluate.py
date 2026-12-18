@@ -1,4 +1,4 @@
-"""Held-out jerk classification. Test participants are shared by all methods, never by train and test."""
+"""Compare classifiers on the same test participants, keeping them out of training."""
 import limits
 from prepare import base,meta,Parallel,delayed,np,pd,argparse,sys
 from scipy.stats import entropy,skew,kurtosis

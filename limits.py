@@ -1,4 +1,4 @@
-"""Single active WearGait analysis per Windows session. No persistent lock file."""
+"""Allow one WearGait analysis per Windows session without creating a lock file."""
 import ctypes
 import os
 from ctypes import wintypes

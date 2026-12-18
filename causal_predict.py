@@ -1,4 +1,4 @@
-"""Fixed-protocol regular decisions, including participant and geographic transfer tests."""
+"""Evaluate regular forecasts on held-out participants and across regions."""
 import limits
 if __name__=='__main__': _guard=limits.claim()
 from causal_signals import *
@@ -11,7 +11,7 @@ from sklearn.model_selection import StratifiedKFold
 def design():
  a=meta().drop_duplicates('pid').sort_values('pid').reset_index(drop=True)
  a['region']=np.where(a.site=='Seattle','Seattle','Hopkins')
- # Same split assignment for every sensor and target. No use of event counts.
+ # Use the same participant splits for all sensors and outcomes, regardless of event counts.
  a['fold']=-1
  for j,(_,te) in enumerate(StratifiedKFold(5,shuffle=True,random_state=719).split(a,a.cohort+'_'+a.region)):
   a.loc[te,'fold']=j
@@ -24,7 +24,7 @@ def splits(a):
  yield 'Hopkins_to_Seattle',-1,~se&(f!=0),~se&(f==0),se
  yield 'Seattle_to_Hopkins',-1,se&(f!=0),se&(f==0),~se
 def calibrate(y,p):
- # Maximise event hits on calibration people at <=1 false decision/minute.
+ # Maximise hits while allowing at most one false positive per minute on the calibration set.
  # Select the most conservative threshold among ties. Treat score ties as one group.
  ix=np.argsort(-p);s=p[ix];z=y[ix]
  ends=np.where(np.r_[s[1:]!=s[:-1],True])[0]

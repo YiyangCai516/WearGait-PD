@@ -1,4 +1,4 @@
-"""Build local signal caches from approved, independently acquired V1 CSVs."""
+"""Cache signals from the V1 task files obtained through Synapse."""
 import limits
 from pathlib import Path
 import os,tempfile

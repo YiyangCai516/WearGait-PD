@@ -1,4 +1,4 @@
-"""Causal right-thigh control within tandem gait. Bounded sequential reads."""
+"""Test right-thigh and chest signals during tandem gait."""
 import limits
 if __name__=='__main__': _guard=limits.claim()
 from causal_signals import *

@@ -1,4 +1,4 @@
-"""No participant data or network needed."""
+"""Test the analysis offline using synthetic signals."""
 import limits
 slot=limits.claim()
 from causal_predict import setup,np,calibrate,metrics

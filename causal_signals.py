@@ -1,4 +1,4 @@
-"""WearGait-PD prospective timing audit. Run from the WearGait-PD code folder."""
+"""Check that future samples cannot change earlier filter outputs."""
 import limits
 if __name__=='__main__': _guard=limits.claim()
 from prepare import base,np,pd,meta,sys,entr

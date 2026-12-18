@@ -1,4 +1,4 @@
-"""Regenerate the figures and table cells from aggregate data only."""
+"""Recreate both figures and tables from aggregate results."""
 from pathlib import Path
 import argparse
 import limits

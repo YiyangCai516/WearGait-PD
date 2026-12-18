@@ -1,4 +1,4 @@
-"""Paired AP and threshold-split checks on frozen scores. No recalibration."""
+"""Estimate paired differences in average precision from fixed test scores."""
 import limits
 if __name__=='__main__':_guard=limits.claim()
 from causal_predict import *
