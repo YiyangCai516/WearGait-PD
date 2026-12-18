@@ -65,6 +65,6 @@ We had usable lower-back signals for 184 participants and chest signals for all 
 
 ## Reproducibility and disclosure
 
-We tested the packaged code with synthetic signals and regenerated both figures and tables from the study's aggregate results. An independent rerun of the full cohort remains outstanding. OpenAI Codex assisted with writing and checking the analysis code, verifying numerical results and plotting the data. The plotting script draws the timing diagram from the filter definitions.
+We tested the packaged code with synthetic signals and regenerated both figures and tables from the study's aggregate results. An independent rerun of the full cohort remains outstanding. OpenAI Codex was used to assist with code verification and other aspects of manuscript preparation. The plotting script draws the timing diagram from the filter definitions.
 
 Please cite WearGait-PD and identify the Git commit you used. The original dataset remains subject to its own terms. This repository grants no rights to redistribute it.
